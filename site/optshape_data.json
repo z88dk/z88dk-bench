@@ -1,0 +1,594 @@
+{
+  "absent": [
+    {
+      "compiler": "zsdcc",
+      "cpu": "8080",
+      "reason": "compiler does not target this CPU"
+    },
+    {
+      "compiler": "sdcc",
+      "cpu": "8080",
+      "reason": "compiler does not target this CPU"
+    },
+    {
+      "compiler": "llvm-z80",
+      "cpu": "8080",
+      "reason": "compiler does not target this CPU"
+    },
+    {
+      "compiler": "uc80",
+      "cpu": "8080",
+      "reason": "compiler does not target this CPU"
+    },
+    {
+      "compiler": "zsdcc",
+      "cpu": "8085",
+      "reason": "compiler does not target this CPU"
+    },
+    {
+      "compiler": "sdcc",
+      "cpu": "8085",
+      "reason": "compiler does not target this CPU"
+    },
+    {
+      "compiler": "llvm-z80",
+      "cpu": "8085",
+      "reason": "compiler does not target this CPU"
+    },
+    {
+      "compiler": "uc80",
+      "cpu": "8085",
+      "reason": "compiler does not target this CPU"
+    },
+    {
+      "compiler": "sdcc",
+      "cpu": "sm83",
+      "reason": "this sdcc is z80-only and rejects -msm83"
+    },
+    {
+      "compiler": "llvm-z80",
+      "cpu": "sm83",
+      "reason": "llvm-z80 sm83 uses a non-sdcccall(1) convention; no reference ABI for it"
+    },
+    {
+      "compiler": "uc80",
+      "cpu": "sm83",
+      "reason": "uc80 is not installed and has no sm83 preset"
+    }
+  ],
+  "compilers": [
+    "sccz80",
+    "80cc",
+    "zsdcc",
+    "sdcc",
+    "llvm-z80",
+    "uc80"
+  ],
+  "cpus": [
+    "z80",
+    "8080",
+    "8085",
+    "sm83"
+  ],
+  "generated": "2026-12-19",
+  "goals": [
+    {
+      "id": "speed",
+      "preset": "speed"
+    },
+    {
+      "id": "size",
+      "preset": "minsize"
+    }
+  ],
+  "holes": [
+    {
+      "compiler": "uc80",
+      "cpu": "z80",
+      "goal": "speed",
+      "kind": "exception",
+      "task": "crc32"
+    }
+  ],
+  "schema": 1,
+  "scores": {
+    "8080": {
+      "size": {
+        "80cc": {
+          "byte-sum": 46.0,
+          "const-div": 59.1,
+          "crc32": 44.1,
+          "frame-array": 53.1,
+          "hist-rmw": 73.3,
+          "huffman": 36.3,
+          "indirect": 65.0,
+          "isort": 54.6,
+          "lib-memcpy": 15.8,
+          "rle": 37.7,
+          "screen-copy": 38.9,
+          "serial-out": 40.0,
+          "stride-store": 60.8,
+          "switch-op": 64.6,
+          "word-div": 39.7
+        },
+        "sccz80": {
+          "byte-sum": 30.5,
+          "const-div": 36.4,
+          "crc32": 35.4,
+          "frame-array": 39.0,
+          "hist-rmw": 63.5,
+          "huffman": 32.8,
+          "indirect": 57.1,
+          "isort": 42.8,
+          "lib-memcpy": 17.6,
+          "rle": 34.5,
+          "screen-copy": 38.4,
+          "serial-out": 29.1,
+          "stride-store": 63.4,
+          "switch-op": 46.1,
+          "word-div": 38.4
+        }
+      },
+      "speed": {
+        "80cc": {
+          "byte-sum": 29.2,
+          "const-div": 43.5,
+          "crc32": 61.4,
+          "frame-array": 35.9,
+          "hist-rmw": 66.7,
+          "huffman": 30.4,
+          "indirect": 35.5,
+          "isort": 42.3,
+          "lib-memcpy": 71.1,
+          "rle": 22.4,
+          "screen-copy": 46.7,
+          "serial-out": 39.7,
+          "stride-store": 15.4,
+          "switch-op": 50.4,
+          "word-div": 44.7
+        },
+        "sccz80": {
+          "byte-sum": 5.9,
+          "const-div": 35.9,
+          "crc32": 15.8,
+          "frame-array": 22.0,
+          "hist-rmw": 21.1,
+          "huffman": 18.5,
+          "indirect": 20.7,
+          "isort": 27.0,
+          "lib-memcpy": 70.8,
+          "rle": 12.2,
+          "screen-copy": 5.7,
+          "serial-out": 10.5,
+          "stride-store": 10.0,
+          "switch-op": 14.8,
+          "word-div": 33.8
+        }
+      }
+    },
+    "8085": {
+      "size": {
+        "80cc": {
+          "byte-sum": 42.9,
+          "const-div": 64.1,
+          "crc32": 45.4,
+          "frame-array": 57.3,
+          "hist-rmw": 60.9,
+          "huffman": 43.8,
+          "indirect": 71.3,
+          "isort": 61.4,
+          "lib-memcpy": 15.8,
+          "rle": 40.5,
+          "screen-copy": 42.1,
+          "serial-out": 41.0,
+          "stride-store": 71.4,
+          "switch-op": 66.7,
+          "word-div": 44.3
+        },
+        "sccz80": {
+          "byte-sum": 29.3,
+          "const-div": 43.1,
+          "crc32": 38.3,
+          "frame-array": 45.6,
+          "hist-rmw": 54.9,
+          "huffman": 34.6,
+          "indirect": 56.9,
+          "isort": 43.8,
+          "lib-memcpy": 15.8,
+          "rle": 35.5,
+          "screen-copy": 38.7,
+          "serial-out": 36.4,
+          "stride-store": 64.5,
+          "switch-op": 45.3,
+          "word-div": 42.1
+        }
+      },
+      "speed": {
+        "80cc": {
+          "byte-sum": 31.1,
+          "const-div": 49.7,
+          "crc32": 62.4,
+          "frame-array": 40.8,
+          "hist-rmw": 68.9,
+          "huffman": 36.8,
+          "indirect": 35.6,
+          "isort": 46.5,
+          "lib-memcpy": 57.1,
+          "rle": 23.0,
+          "screen-copy": 44.5,
+          "serial-out": 39.0,
+          "stride-store": 19.9,
+          "switch-op": 47.7,
+          "word-div": 47.7
+        },
+        "sccz80": {
+          "byte-sum": 8.9,
+          "const-div": 44.0,
+          "crc32": 14.6,
+          "frame-array": 29.5,
+          "hist-rmw": 34.4,
+          "huffman": 22.4,
+          "indirect": 23.6,
+          "isort": 29.9,
+          "lib-memcpy": 57.1,
+          "rle": 14.5,
+          "screen-copy": 7.8,
+          "serial-out": 14.4,
+          "stride-store": 15.3,
+          "switch-op": 14.9,
+          "word-div": 40.2
+        }
+      }
+    },
+    "sm83": {
+      "size": {
+        "80cc": {
+          "byte-sum": 44.8,
+          "const-div": 53.1,
+          "crc32": 56.5,
+          "frame-array": 54.4,
+          "hist-rmw": 65.2,
+          "huffman": 47.7,
+          "indirect": 61.4,
+          "isort": 52.6,
+          "lib-memcpy": 12.5,
+          "rle": 34.2,
+          "screen-copy": 38.1,
+          "serial-out": 41.0,
+          "stride-store": 58.9,
+          "switch-op": 63.8,
+          "word-div": 45.5
+        },
+        "sccz80": {
+          "byte-sum": 28.6,
+          "const-div": 35.7,
+          "crc32": 39.3,
+          "frame-array": 35.4,
+          "hist-rmw": 51.7,
+          "huffman": 37.4,
+          "indirect": 43.3,
+          "isort": 38.3,
+          "lib-memcpy": 12.0,
+          "rle": 27.2,
+          "screen-copy": 34.3,
+          "serial-out": 34.8,
+          "stride-store": 57.3,
+          "switch-op": 40.9,
+          "word-div": 36.2
+        },
+        "zsdcc": {
+          "byte-sum": 62.8,
+          "const-div": 51.5,
+          "crc32": 64.9,
+          "frame-array": 70.7,
+          "hist-rmw": 78.4,
+          "huffman": 42.3,
+          "indirect": 63.0,
+          "isort": 50.5,
+          "lib-memcpy": 13.0,
+          "rle": 32.9,
+          "screen-copy": 41.1,
+          "serial-out": 64.0,
+          "stride-store": 84.3,
+          "switch-op": 65.1,
+          "word-div": 60.7
+        }
+      },
+      "speed": {
+        "80cc": {
+          "byte-sum": 19.4,
+          "const-div": 40.3,
+          "crc32": 61.9,
+          "frame-array": 38.8,
+          "hist-rmw": 63.2,
+          "huffman": 35.9,
+          "indirect": 30.8,
+          "isort": 42.4,
+          "lib-memcpy": 49.7,
+          "rle": 18.0,
+          "screen-copy": 47.6,
+          "serial-out": 26.3,
+          "stride-store": 13.7,
+          "switch-op": 44.8,
+          "word-div": 36.4
+        },
+        "sccz80": {
+          "byte-sum": 5.5,
+          "const-div": 31.0,
+          "crc32": 15.2,
+          "frame-array": 21.5,
+          "hist-rmw": 27.5,
+          "huffman": 22.3,
+          "indirect": 20.1,
+          "isort": 25.7,
+          "lib-memcpy": 49.7,
+          "rle": 10.3,
+          "screen-copy": 7.7,
+          "serial-out": 10.2,
+          "stride-store": 15.2,
+          "switch-op": 11.3,
+          "word-div": 30.9
+        },
+        "zsdcc": {
+          "byte-sum": 12.7,
+          "const-div": 40.5,
+          "crc32": 30.8,
+          "frame-array": 48.7,
+          "hist-rmw": 44.5,
+          "huffman": 24.1,
+          "indirect": 25.5,
+          "isort": 38.6,
+          "lib-memcpy": 49.8,
+          "rle": 14.1,
+          "screen-copy": 11.7,
+          "serial-out": 18.5,
+          "stride-store": 31.5,
+          "switch-op": 24.8,
+          "word-div": 33.6
+        }
+      }
+    },
+    "z80": {
+      "size": {
+        "80cc": {
+          "byte-sum": 44.3,
+          "const-div": 58.9,
+          "crc32": 45.9,
+          "frame-array": 55.6,
+          "hist-rmw": 53.4,
+          "huffman": 42.9,
+          "indirect": 56.2,
+          "isort": 55.6,
+          "lib-memcpy": 15.8,
+          "rle": 41.7,
+          "screen-copy": 40.0,
+          "serial-out": 36.8,
+          "stride-store": 58.9,
+          "switch-op": 59.5,
+          "word-div": 47.4
+        },
+        "llvm-z80": {
+          "byte-sum": 70.4,
+          "const-div": 90.4,
+          "crc32": 40.9,
+          "frame-array": 87.6,
+          "hist-rmw": 57.5,
+          "huffman": 42.4,
+          "indirect": 79.0,
+          "isort": 67.9,
+          "lib-memcpy": 100.0,
+          "rle": 34.7,
+          "screen-copy": 87.0,
+          "serial-out": 57.1,
+          "stride-store": 86.0,
+          "switch-op": 77.7,
+          "word-div": 87.8
+        },
+        "sccz80": {
+          "byte-sum": 29.0,
+          "const-div": 36.3,
+          "crc32": 31.8,
+          "frame-array": 32.2,
+          "hist-rmw": 59.6,
+          "huffman": 29.8,
+          "indirect": 48.3,
+          "isort": 39.9,
+          "lib-memcpy": 17.6,
+          "rle": 32.0,
+          "screen-copy": 35.6,
+          "serial-out": 25.5,
+          "stride-store": 60.6,
+          "switch-op": 39.4,
+          "word-div": 37.5
+        },
+        "sdcc": {
+          "byte-sum": 35.2,
+          "const-div": 38.2,
+          "crc32": 36.6,
+          "frame-array": 51.3,
+          "hist-rmw": 47.9,
+          "huffman": 35.7,
+          "indirect": 55.3,
+          "isort": 60.8,
+          "lib-memcpy": 13.0,
+          "rle": 38.3,
+          "screen-copy": 37.7,
+          "serial-out": 34.3,
+          "stride-store": 74.0,
+          "switch-op": 50.8,
+          "word-div": 49.4
+        },
+        "uc80": {
+          "byte-sum": 33.8,
+          "const-div": 36.3,
+          "crc32": 35.3,
+          "frame-array": 45.2,
+          "hist-rmw": 43.5,
+          "huffman": 45.1,
+          "indirect": 31.6,
+          "isort": 54.3,
+          "lib-memcpy": 7.9,
+          "rle": 38.3,
+          "screen-copy": 32.9,
+          "serial-out": 19.5,
+          "stride-store": 55.8,
+          "switch-op": 57.5,
+          "word-div": 45.8
+        },
+        "zsdcc": {
+          "byte-sum": 65.0,
+          "const-div": 43.1,
+          "crc32": 53.8,
+          "frame-array": 68.9,
+          "hist-rmw": 69.8,
+          "huffman": 37.1,
+          "indirect": 55.9,
+          "isort": 54.3,
+          "lib-memcpy": 9.1,
+          "rle": 36.4,
+          "screen-copy": 55.3,
+          "serial-out": 53.1,
+          "stride-store": 87.8,
+          "switch-op": 74.6,
+          "word-div": 74.0
+        }
+      },
+      "speed": {
+        "80cc": {
+          "byte-sum": 28.2,
+          "const-div": 46.8,
+          "crc32": 51.7,
+          "frame-array": 33.2,
+          "hist-rmw": 78.1,
+          "huffman": 40.2,
+          "indirect": 34.7,
+          "isort": 44.8,
+          "lib-memcpy": 95.9,
+          "rle": 23.8,
+          "screen-copy": 40.9,
+          "serial-out": 22.5,
+          "stride-store": 24.9,
+          "switch-op": 49.3,
+          "word-div": 50.6
+        },
+        "llvm-z80": {
+          "byte-sum": 56.6,
+          "const-div": 54.8,
+          "crc32": 32.9,
+          "frame-array": 59.3,
+          "hist-rmw": 68.3,
+          "huffman": 28.3,
+          "indirect": 56.1,
+          "isort": 47.6,
+          "lib-memcpy": 100.0,
+          "rle": 17.7,
+          "screen-copy": 36.6,
+          "serial-out": 32.1,
+          "stride-store": 37.1,
+          "switch-op": 55.8,
+          "word-div": 54.1
+        },
+        "sccz80": {
+          "byte-sum": 6.1,
+          "const-div": 36.8,
+          "crc32": 14.4,
+          "frame-array": 15.8,
+          "hist-rmw": 21.0,
+          "huffman": 18.5,
+          "indirect": 18.7,
+          "isort": 26.6,
+          "lib-memcpy": 95.0,
+          "rle": 12.0,
+          "screen-copy": 4.8,
+          "serial-out": 5.7,
+          "stride-store": 9.9,
+          "switch-op": 13.4,
+          "word-div": 35.9
+        },
+        "sdcc": {
+          "byte-sum": 20.2,
+          "const-div": 48.2,
+          "crc32": 16.1,
+          "frame-array": 43.9,
+          "hist-rmw": 59.2,
+          "huffman": 27.6,
+          "indirect": 44.7,
+          "isort": 47.5,
+          "lib-memcpy": 97.5,
+          "rle": 18.0,
+          "screen-copy": 11.7,
+          "serial-out": 17.3,
+          "stride-store": 34.6,
+          "switch-op": 35.8,
+          "word-div": 49.5
+        },
+        "uc80": {
+          "byte-sum": 15.1,
+          "const-div": 40.3,
+          "crc32": null,
+          "frame-array": 33.3,
+          "hist-rmw": 43.3,
+          "huffman": 49.0,
+          "indirect": 21.9,
+          "isort": 54.1,
+          "lib-memcpy": 95.1,
+          "rle": 19.2,
+          "screen-copy": 9.6,
+          "serial-out": 8.4,
+          "stride-store": 23.7,
+          "switch-op": 41.3,
+          "word-div": 44.4
+        },
+        "zsdcc": {
+          "byte-sum": 20.0,
+          "const-div": 46.2,
+          "crc32": 27.7,
+          "frame-array": 43.7,
+          "hist-rmw": 49.8,
+          "huffman": 26.7,
+          "indirect": 35.7,
+          "isort": 34.8,
+          "lib-memcpy": 95.1,
+          "rle": 15.5,
+          "screen-copy": 11.7,
+          "serial-out": 13.7,
+          "stride-store": 30.9,
+          "switch-op": 38.1,
+          "word-div": 47.1
+        }
+      }
+    }
+  },
+  "source": {
+    "blob": "66d0ebaeaa3f316b01ad35e833eeb186ce0ec881",
+    "commit": "9989d03f55b3579e543ce9af3436730d09cd4eca",
+    "commit_date": "2026-12-19T07:45:50Z",
+    "path": "optshape/REPORT.md",
+    "ref": "data",
+    "repo": "z88dk/z88dk-ext",
+    "worktree": "034689145170a8eae828127730b340e36a574a0d"
+  },
+  "stamps": {
+    "llvm": "clang version 24.0.0git (https://github.com/llvm-z80/llvm-z80 959cca56d82f30bf055e155972c42c819266531a) / Target: unknown",
+    "sdcc": "SDCC : z80/sm83 TD- 4.6.7 #17579 (Linux) / published under GNU General Public License (GPL)",
+    "uc80": "uc80 0.11.0, uc_core 0.5.0, upeepz80 0.2.8, um80 0.4.4 / PyPI wheel uc80-0.11.0-py3-none-any.whl",
+    "zcc": "Options: / zcc - Frontend for the z88dk Cross-C Compiler - v27871-0d2fc6b766-20261218"
+  },
+  "tasks": [
+    "byte-sum",
+    "screen-copy",
+    "serial-out",
+    "isort",
+    "huffman",
+    "rle",
+    "switch-op",
+    "indirect",
+    "word-div",
+    "const-div",
+    "hist-rmw",
+    "stride-store",
+    "lib-memcpy",
+    "crc32",
+    "frame-array"
+  ]
+}

@@ -6,6 +6,15 @@
 Writes OUTDIR/BENCH_HISTORY.jsonl (every record, date order: the parsable file),
 OUTDIR/data.json and OUTDIR/index.html.
 
+When site/optshape_data.json and site/optshape_template.html are both
+present, it also writes OUTDIR/optshape.html (the template with
+/*OPTDATA*/[] replaced by the snapshot) and copies
+OUTDIR/optshape_data.json. Those files are not read while the history
+outputs are produced. A tree without them still publishes the history
+site, and the daily workflow does not need a new step. A snapshot that
+is present but not a JSON object with the keys the page reads fails
+the build before either optshape file is written.
+
 A run lists only the columns it measured, so the state at a run is the latest cell
 per (benchmark, cpu, column) up to and including it. Each run becomes one snapshot
 of that full state, which is what template.html draws.
@@ -153,6 +162,43 @@ def main():
     with open(os.path.join(OUT, "index.html"), "w", encoding="utf-8") as f:
         f.write(tpl.replace("/*DATA*/[]", data, 1))
     print(f"{len(snaps)} snapshots, {len(evs)} events -> {OUT}")
+    emit_optshape()
+
+
+def emit_optshape():
+    """Add the optshape page after the history files are already written.
+
+    The three history outputs do not depend on this. Skipping a missing
+    snapshot leaves them as the only files this run created.
+    """
+    data_path = os.path.join(ROOT, "site", "optshape_data.json")
+    tpl_path = os.path.join(ROOT, "site", "optshape_template.html")
+    if not (os.path.isfile(data_path) and os.path.isfile(tpl_path)):
+        print("optshape snapshot not present; history site only")
+        return
+    raw = open(data_path, encoding="utf-8").read()
+    tpl = open(tpl_path, encoding="utf-8").read()
+    token = "/*OPTDATA*/[]"
+    if tpl.count(token) != 1:
+        raise SystemExit("optshape template must contain /*OPTDATA*/[] once")
+    # History files are already on disk. Reject a bad snapshot before
+    # either optshape output exists, so a failed build cannot publish
+    # a page whose inlined data is a syntax error.
+    try:
+        snapshot = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise SystemExit(f"optshape snapshot is not valid JSON: {exc}") from exc
+    required = ("schema", "scores", "tasks", "compilers", "cpus", "stamps")
+    if not isinstance(snapshot, dict) or any(key not in snapshot for key in required):
+        raise SystemExit(
+            "optshape snapshot must be a JSON object with keys: "
+            + ", ".join(required)
+        )
+    with open(os.path.join(OUT, "optshape_data.json"), "w", encoding="utf-8") as handle:
+        handle.write(raw)
+    with open(os.path.join(OUT, "optshape.html"), "w", encoding="utf-8") as handle:
+        handle.write(tpl.replace(token, raw.strip(), 1))
+    print(f"optshape -> {OUT}")
 
 
 main()
