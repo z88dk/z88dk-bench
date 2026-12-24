@@ -8,7 +8,9 @@ OUTDIR/data.json and OUTDIR/index.html.
 
 A run lists only the columns it measured, so the state at a run is the latest cell
 per (benchmark, cpu, column) up to and including it. Each run becomes one snapshot
-of that full state, which is what template.html draws.
+of that full state, which is what template.html draws. "meas" says which cells the
+run measured itself, so that the charts put a dot only there: per column 1 for every
+cell the column has, or the list of keys.
 """
 import json, os, sys
 
@@ -128,8 +130,10 @@ def main():
             continue
         between = [e for e in evs if last_date < e["date"] <= r["date"]]
         summary, detail = summarise(r, state, between)
+        meas = {}
         for b, cpu, col, size, ticks, status, *_ in r["cells"]:
             key = f"{b}|{cpu}"
+            meas.setdefault(col, set()).add(key)
             if status == "OK":
                 state.setdefault(col, {})[key] = [size, ticks / 1e6]
             else:
@@ -140,6 +144,8 @@ def main():
                       "subject": (r.get("note") or "run").split("\n")[0],
                       "summary": summary, "detail": detail,
                       "versions": versions(r),
+                      "meas": {c: 1 if len(k) == len(state[c]) else sorted(k)
+                               for c, k in meas.items()},
                       "cols": {c: dict(v) for c, v in state.items()}})
         last_date = r["date"]
     os.makedirs(OUT, exist_ok=True)

@@ -17,7 +17,7 @@ table{border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{padding:3
 th:first-child,td:first-child{text-align:left}
 td.best{font-weight:700;color:var(--acc)}td.bad{color:#c33}td.na{color:var(--mut)}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0;font-size:12px}.legend span{cursor:pointer;display:flex;align-items:center;gap:4px}.legend i{width:12px;height:3px;display:inline-block}
-.legend .off{opacity:.3}svg{width:100%;height:auto;display:block}svg text{fill:var(--mut);font-size:10px}
+.legend .off{opacity:.3}svg{width:100%;height:auto;display:block;cursor:crosshair;user-select:none;-webkit-user-select:none;touch-action:pan-y}.zoom{font-size:12px;color:var(--mut)}.zoom button{font:inherit;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:4px;padding:2px 8px;cursor:pointer}svg text{fill:var(--mut);font-size:10px}
 .note{color:var(--mut);font-size:12px;max-width:900px}#tip{position:fixed;pointer-events:none;background:var(--bg);border:1px solid var(--line);padding:6px 8px;font-size:12px;border-radius:4px;display:none;box-shadow:0 2px 8px #0003}
 </style></head><body>
 <header><h1>z88dk compiler benchmarks</h1><div class="sub" id="sub"></div></header>
@@ -36,9 +36,11 @@ const keys=[...new Set(SNAPS.flatMap(s=>Object.values(s.cols).flatMap(o=>Object.
 const benches=[...new Set(keys.map(k=>k.split('|')[0]))].sort();
 const cpus=[...new Set(keys.map(k=>k.split('|')[1]))];
 const num=v=>Array.isArray(v);
+// did this run measure column c itself (on a cell the test accepts), or is it carried forward?
+const measured=(s,c,test)=>{const m=s.meas[c];return !!m&&(m===1?Object.keys(s.cols[c]):m).some(test)};
 const dt=s=>s.date.slice(0,10);
 $('#sub').textContent=`${SNAPS.length} snapshots from the git history of test/suites/BENCH_MATRIX.txt, ${dt(SNAPS[0])} to ${dt(last)} · ${benches.length} benchmarks × ${cpus.length} CPUs`;
-let tab='ov';const st={cpu:'z80',base:'sccz80 (any)',metric:1,bench:benches[0],hc:new Set(),metricH:1};
+let tab='ov';const st={cpu:'z80',base:'sccz80 (any)',metric:1,bench:benches[0],hc:new Set(),zoom:null,metricH:1};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));render()});
 function sel(id,label,opts,val){return `<span><label>${label} </label><select id="${id}">${opts.map(o=>{const[v,t]=Array.isArray(o)?o:[o,o];return `<option value="${v}"${String(v)==String(val)?' selected':''}>${t}</option>`}).join('')}</select></span>`}
 function bind(id,key,n){const e=$('#'+id);e.onchange=()=>{st[key]=n?+e.value:e.value;render()}}
@@ -48,20 +50,47 @@ const ANY='sccz80 (any)';const rb=(s,b)=>b===ANY?(s.cols['sccz80+inline']?'sccz8
 function ratio(snap,c,base,cpu,m){base=rb(snap,base);if(c===base)return null;const A=snap.cols[c],B=snap.cols[base];if(!A||!B)return null;const r=[];
  for(const k in A){if(cpu!=='all'&&k.split('|')[1]!==cpu)continue;const a=A[k],b=B[k];if(num(a)&&num(b)&&a[m]>0&&b[m]>0)r.push(a[m]/b[m])}
  return r.length>=3?{v:gm(r),n:r.length}:null}
+// the value changed at i: without a measurement of its own, that is the baseline moving
+const moved=(s,i)=>i>0?s.pts[i]!==s.pts[i-1]:true;
 function lineChart(el,series,xs,opt){
- const W=1000,H=360,L=56,R=12,T=10,B=34;const all=series.filter(s=>!st.hc.has(s.name)).flatMap(s=>s.pts.filter(v=>v!=null));
- let svg='';
+ const W=1000,H=360,L=56,R=18,T=10,B=34;
+ // st.zoom is the visible range of snapshot indexes, null for all; the y axis fits what is visible
+ const [z0,z1]=st.zoom||[0,xs.length-1],vis=i=>i>=z0&&i<=z1;
+ const all=series.filter(s=>!st.hc.has(s.name)).flatMap(s=>s.pts.filter((v,i)=>v!=null&&vis(i)));
+ let svg='';const pos=[];
  if(all.length){let lo=Math.min(...all),hi=Math.max(...all);const p=(hi-lo)*.08||hi*.05;lo-=p;hi+=p;
- const X=i=>L+(W-L-R)*(xs.length>1?i/(xs.length-1):.5),Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
+ const X=i=>L+(W-L-R)*(z1>z0?(i-z0)/(z1-z0):.5),Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
  for(let i=0;i<=5;i++){const v=lo+(hi-lo)*i/5,y=Y(v);svg+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${L-6}" y="${y+3}" text-anchor="end">${opt.fmt(v)}</text>`}
- const step=Math.ceil(xs.length/8);xs.forEach((x,i)=>{if(i%step==0)svg+=`<text x="${X(i)}" y="${H-14}" text-anchor="middle">${x.slice(5)}</text>`});
+ const step=Math.ceil((z1-z0+1)/8);xs.forEach((x,i)=>{if(vis(i)&&(i-z0)%step==0)svg+=`<text x="${X(i)}" y="${H-14}" text-anchor="middle">${x.slice(5)}</text>`});
  if(opt.ref!=null&&opt.ref>lo&&opt.ref<hi)svg+=`<line x1="${L}" x2="${W-R}" y1="${Y(opt.ref)}" y2="${Y(opt.ref)}" stroke="var(--mut)" stroke-dasharray="4 3"/>`;
- for(const s of series){if(st.hc.has(s.name))continue;let d='',pen=false;s.pts.forEach((v,i)=>{if(v==null){pen=false;return}d+=(pen?'L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1);pen=true});
+ let dots='';for(const s of series){if(st.hc.has(s.name))continue;let d='',pen=false;s.pts.forEach((v,i)=>{if(v==null||!vis(i)){pen=false;return}d+=(pen?'L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1);pen=true});
   svg+=`<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2"/>`;
-  s.pts.forEach((v,i)=>{if(v!=null)svg+=`<circle cx="${X(i)}" cy="${Y(v)}" r="3" fill="${s.color}" data-s="${s.name}" data-i="${i}"/>`})}}
- el.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${svg}</svg><div class="legend">${series.map(s=>`<span data-n="${s.name}" class="${st.hc.has(s.name)?'off':''}"><i style="background:${s.color}"></i>${s.name}</span>`).join('')}</div>`;
+  s.pts.forEach((v,i)=>{if(v==null||!vis(i))return;pos.push({x:X(i),y:Y(v),s,i});if(!(s.dots[i]||moved(s,i)))return;
+   dots+=`<circle cx="${X(i)}" cy="${Y(v)}" r="3" ${s.dots[i]?`fill="${s.color}"`:`fill="var(--card)" stroke="${s.color}" stroke-width="1.5"`} data-s="${s.name}" data-i="${i}"/>`})}
+ svg+=dots}
+ el.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${svg}<rect class="band" y="${T}" height="${H-T-B}" width="0" fill="var(--acc)" opacity=".15" pointer-events="none"/><circle class="mark" r="0" fill="none" stroke-width="2" pointer-events="none"/></svg><div class="zoom">${st.zoom?`${xs[z0]} to ${xs[z1]} <button>Reset zoom</button>`:'Drag across the chart to zoom; double-click to reset.'}</div><div class="legend">${series.map(s=>`<span data-n="${s.name}" class="${st.hc.has(s.name)?'off':''}"><i style="background:${s.color}"></i>${s.name}</span>`).join('')}</div>`;
  el.querySelectorAll('.legend span').forEach(e=>e.onclick=()=>{const n=e.dataset.n;st.hc.has(n)?st.hc.delete(n):st.hc.add(n);lineChart(el,series,xs,opt)});
- const tip=$('#tip');el.querySelectorAll('circle').forEach(c=>{c.onmousemove=e=>{const s=series.find(s=>s.name==c.dataset.s),i=+c.dataset.i;tip.style.display='block';tip.style.left=e.clientX+12+'px';tip.style.top=e.clientY+12+'px';tip.innerHTML=`<b>${s.name}</b>: ${opt.fmt(s.pts[i])}<br>${xs[i]} · ${opt.meta[i]}`};c.onmouseleave=()=>tip.style.display='none'})}
+ const draw=z=>{st.zoom=z;$('#tip').style.display='none';lineChart(el,series,xs,opt)};
+ const g=el.querySelector('svg'),band=el.querySelector('.band'),rs=el.querySelector('.zoom button');let x0=null;
+ const at=e=>{const r=g.getBoundingClientRect();return Math.max(L,Math.min(W-R,(e.clientX-r.left)*W/r.width))};
+ const idx=x=>Math.round(z0+(x-L)/(W-L-R)*(z1-z0));
+ g.onpointerdown=e=>{if(e.button)return;x0=at(e);g.setPointerCapture(e.pointerId)};
+ g.onpointermove=e=>{if(x0==null)return;const x=at(e);band.setAttribute('x',Math.min(x,x0));band.setAttribute('width',Math.abs(x-x0))};
+ g.onpointercancel=()=>{x0=null;band.setAttribute('width',0)};
+ g.onpointerup=e=>{if(x0==null)return;const a=Math.min(x0,at(e)),b=Math.max(x0,at(e));x0=null;band.setAttribute('width',0);
+  if(b-a>8&&idx(b)>idx(a))draw([idx(a),idx(b)])};
+ g.ondblclick=()=>{if(st.zoom)draw(null)};if(rs)rs.onclick=()=>draw(null);
+ // hover: the nearest point of any visible line, measured or carried forward
+ const tip=$('#tip'),mark=el.querySelector('.mark'),off=()=>{tip.style.display='none';mark.setAttribute('r',0)};
+ g.onmouseleave=off;
+ g.onmousemove=e=>{if(x0!=null||!pos.length)return off();
+  const r=g.getBoundingClientRect(),k=W/r.width,x=(e.clientX-r.left)*k,y=(e.clientY-r.top)*k;
+  let p=null,best=25*25;for(const q of pos){const d=(q.x-x)**2+(q.y-y)**2;if(d<best){best=d;p=q}}
+  if(!p)return off();
+  const{s,i}=p;let m=i;while(m>=0&&!s.dots[m])m--;
+  mark.setAttribute('cx',p.x);mark.setAttribute('cy',p.y);mark.setAttribute('r',6);mark.setAttribute('stroke',s.color);
+  tip.innerHTML=`<b>${s.name}</b>: ${opt.fmt(s.pts[i])}${m===i?'':` (${moved(s,i)?'baseline remeasured; ':''}${m<0?'not measured yet':'last measured '+xs[m]})`}<br>${xs[i]} · ${esc(opt.meta[i])}`;
+  tip.style.display='block';tip.style.left=Math.max(4,Math.min(e.clientX+12,innerWidth-tip.offsetWidth-8))+'px';tip.style.top=e.clientY+12+'px'}}
 function ovTable(){const rows=comps.filter(c=>c!==rb(last,st.base)).map(c=>({c,b:ratio(last,c,st.base,st.cpu,0),t:ratio(last,c,st.base,st.cpu,1)})).filter(o=>o.b||o.t);
  const f=r=>r?`<td class="${r.v<.98?'best':r.v>1.02?'bad':''}">${(r.v*100).toFixed(1)}%</td>`:'<td class="na">—</td>';
  return `<table><tr><th>compiler</th><th>cells</th><th>size vs ${st.base}</th><th>ticks vs ${st.base}</th></tr>`+rows.map(o=>`<tr><td><i style="display:inline-block;width:10px;height:10px;background:${color(o.c)};margin-right:6px"></i>${o.c}</td><td>${(o.t||o.b).n}</td>${f(o.b)}${f(o.t)}</tr>`).join('')+'</table>'}
@@ -72,18 +101,18 @@ function render(){const m=$('#main');
   m.innerHTML=`<div class="ctl">${sel('cpu','CPU',['all',...cpus],st.cpu)}${sel('base','Baseline',[ANY,...comps],st.base)}${sel('met','Trend metric',[[1,'ticks'],[0,'bytes']],st.metric)}</div>
   <div class="card"><b>Latest (${dt(last)}, ${last.sha})</b><div class="note">Geometric mean of per-benchmark ratio against the baseline, over cells both compilers built and ran. Lower is better. Blue = over 2% better, red = over 2% worse.</div>${ovTable()}</div>
   <div class="card"><b>Geometric mean ${st.metric?'ticks':'bytes'} relative to ${st.base} over time</b><div id="ch"></div></div>
-  <p class="note">Columns only exist from the snapshot in which they were added; the sccz80 column became sccz80+inline on 2026-12-10; the default baseline follows whichever exists.</p>`;
+  <p class="note">A dot marks a run that measured that compiler; between dots its last results are carried forward, so the line moves only when the baseline does: a hollow dot marks that. Columns only exist from the snapshot in which they were added; the sccz80 column became sccz80+inline on 2026-12-10; the default baseline follows whichever exists.</p>`;
   bind('cpu','cpu');bind('base','base');bind('met','metric',1);
   const xs=SNAPS.map(dt);
-  const series=comps.map(c=>({name:c,color:color(c),pts:SNAPS.map(s=>{const r=ratio(s,c,st.base,st.cpu,st.metric);return r?r.v:null})})).filter(s=>s.pts.some(v=>v!=null));
+  const series=comps.map(c=>({name:c,color:color(c),pts:SNAPS.map(s=>{const r=ratio(s,c,st.base,st.cpu,st.metric);return r?r.v:null}),dots:SNAPS.map(s=>measured(s,c,k=>st.cpu==='all'||k.split('|')[1]===st.cpu))})).filter(s=>s.pts.some(v=>v!=null));
   lineChart($('#ch'),series,xs,{fmt:v=>(v*100).toFixed(0)+'%',ref:1,meta});
  }else if(tab==='hist'){
   if(st.cpu==='all')st.cpu='z80';
   m.innerHTML=`<div class="ctl">${sel('b','Benchmark',benches,st.bench)}${sel('cpu','CPU',cpus,st.cpu)}${sel('met','Metric',[[1,'ticks (M)'],[0,'bytes']],st.metricH)}</div><div class="card"><div id="ch"></div></div>
-  <p class="note">Hover a point for its commit. Click a legend entry to hide that compiler. A gap means no result in that snapshot: not built, wrong answer, hang, or CPU not targeted.</p>`;
+  <p class="note">A dot marks a run that measured that compiler; between dots its last result is carried forward. Hover near a line for the value and commit. Click a legend entry to hide that compiler. A gap means no result in that snapshot: not built, wrong answer, hang, or CPU not targeted.</p>`;
   bind('b','bench');bind('cpu','cpu');bind('met','metricH',1);
   const k=st.bench+'|'+st.cpu,xs=SNAPS.map(dt);
-  const series=comps.map(c=>({name:c,color:color(c),pts:SNAPS.map(s=>{const v=s.cols[c]&&s.cols[c][k];return num(v)?v[st.metricH]:null})})).filter(s=>s.pts.some(v=>v!=null));
+  const series=comps.map(c=>({name:c,color:color(c),pts:SNAPS.map(s=>{const v=s.cols[c]&&s.cols[c][k];return num(v)?v[st.metricH]:null}),dots:SNAPS.map(s=>measured(s,c,x=>x===k))})).filter(s=>s.pts.some(v=>v!=null));
   lineChart($('#ch'),series,xs,{fmt:v=>st.metricH?v.toFixed(2)+'M':Math.round(v)+'B',meta});
  }else if(tab==='chg'){
   const rows=SNAPS.map((s,i)=>({s,i})).reverse();
