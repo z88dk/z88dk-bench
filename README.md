@@ -11,7 +11,10 @@ https://z88dk.github.io/z88dk-bench/
 - `events/` one JSON file per environment change the tools cannot see (a compiler
   updated, a rule changed, a benchmark edited).
 - `site/build_site.py` joins the records and builds the site and the single parsable
-  file `BENCH_HISTORY.jsonl`. `site/template.html` draws it.
+  file `BENCH_HISTORY.jsonl`. `site/template.html` draws it. The same run rebuilds the
+  optshape page from the published `optshape/REPORT.md` on `z88dk/z88dk-ext` branch
+  `data` when that fetch works, and otherwise keeps the committed snapshot. The daily
+  site rebuild is what refreshes the page.
 - `.github/workflows/bench.yml` the daily run and the publish.
 
 The measuring tool, `test/suites/bench_history.py`, and the benchmarks are in the

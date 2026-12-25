@@ -122,6 +122,8 @@ jobs:
         with:
           ref: main
       - name: Build the site
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: python3 site/build_site.py public
       - uses: actions/upload-pages-artifact@v4
         with:
